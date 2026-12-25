@@ -1,6 +1,5 @@
 import { randomBytes, randomUUID } from "crypto";
 import { hashValue, isValidEmail } from "@/lib/gbp";
-import { usersStore } from "@/lib/users-store-cache.server";
 import {
   findUserByEmailSupabase,
   findUserByIdSupabase,
@@ -43,62 +42,29 @@ export function toPublicUser(user: UserAccount): PublicUser {
   };
 }
 
-async function findUserByEmailJson(email: string): Promise<UserAccount | null> {
-  const key = email.trim().toLowerCase();
-  const store = await usersStore.read();
-  const user = store.users.find((u) => u.email === key);
-  return user ? normalizeUser(user) : null;
-}
-
-async function findUserByIdJson(id: string): Promise<UserAccount | null> {
-  const store = await usersStore.read();
-  const user = store.users.find((u) => u.id === id);
-  return user ? normalizeUser(user) : null;
-}
-
-async function upsertUserJson(user: UserAccount): Promise<UserAccount> {
-  const store = usersStore.readForWrite();
-  const index = store.users.findIndex((u) => u.id === user.id);
-  if (index === -1) {
-    store.users.push(user);
-  } else {
-    store.users[index] = user;
-  }
-  usersStore.write(store);
-  return normalizeUser(user);
-}
-
 async function persistUser(user: UserAccount): Promise<UserAccount> {
-  try {
-    return await upsertUserSupabase(user);
-  } catch (err) {
-    console.error("Supabase user persist failed:", err);
-    if (process.env.VERCEL) {
-      throw err;
-    }
-    console.error("Falling back to JSON user store");
-    return upsertUserJson(user);
-  }
+  // Supabase is the only user store. The old data/users.json fallback
+  // cannot work on Cloudflare Workers (no persistent FS) and masked real
+  // Supabase errors; failures now surface to the caller.
+  return upsertUserSupabase(user);
 }
 
 export async function findUserByEmail(email: string): Promise<UserAccount | null> {
   try {
-    const user = await findUserByEmailSupabase(email);
-    if (user) return user;
+    return await findUserByEmailSupabase(email);
   } catch (err) {
     console.error("findUserByEmail Supabase failed:", err);
+    return null;
   }
-  return findUserByEmailJson(email);
 }
 
 export async function findUserById(id: string): Promise<UserAccount | null> {
   try {
-    const user = await findUserByIdSupabase(id);
-    if (user) return user;
+    return await findUserByIdSupabase(id);
   } catch (err) {
     console.error("findUserById Supabase failed:", err);
+    return null;
   }
-  return findUserByIdJson(id);
 }
 
 export async function findUserByProvider(
@@ -112,11 +78,7 @@ export async function findUserByProvider(
     console.error("findUserByProvider Supabase failed:", err);
   }
 
-  const store = await usersStore.read();
-  const user = store.users.find(
-    (u) => u.provider === provider && u.providerAccountId === providerAccountId,
-  );
-  return user ? normalizeUser(user) : null;
+  return null;
 }
 
 export async function createUser(input: {
@@ -251,18 +213,6 @@ export async function upsertVerifiedReviewUser(input: {
 
   const saved = await persistUser(user);
   return { user: saved, tempPassword };
-}
-
-/** @deprecated Legacy cookie sessions — NextAuth JWT is used instead. */
-export function findUserBySessionToken(token: string): UserAccount | null {
-  if (!token) return null;
-  const store = usersStore.readForWrite();
-  const tokenHash = hashValue(token);
-  const session = store.sessions.find((s) => s.tokenHash === tokenHash);
-  if (!session) return null;
-  if (new Date(session.expiresAt).getTime() < Date.now()) return null;
-  const user = store.users.find((u) => u.id === session.userId);
-  return user ? normalizeUser(user) : null;
 }
 
 export type { UsersStore };

@@ -1,9 +1,13 @@
-import { randomUUID } from "crypto";
-import path from "path";
-import { hashValue } from "@/lib/gbp";
-import { createJsonStore } from "@/lib/json-store-cache.server";
+import {
+  hashOtpCode,
+  otpCodeMatches,
+  randomOtpCode,
+  signStatelessToken,
+  verifyStatelessToken,
+} from "@/lib/stateless-token.server";
 
-const STORE_PATH = path.join(process.cwd(), "data", "review-auth-verifications.json");
+const KIND = "review-auth-otp";
+const TTL_SECONDS = 15 * 60;
 
 export type ReviewAuthRecord = {
   id: string;
@@ -15,47 +19,53 @@ export type ReviewAuthRecord = {
   verifiedAt?: string;
 };
 
-type ReviewAuthStore = {
-  verifications: ReviewAuthRecord[];
-};
-
-const reviewAuthStore = createJsonStore<ReviewAuthStore>({
-  path: STORE_PATH,
-  cacheKey: "review-auth-verifications",
-  tag: "review-auth-verifications",
-  revalidate: 60,
-  pretty: true,
-  fallback: () => ({ verifications: [] }),
-});
-
-export function saveReviewAuth(record: ReviewAuthRecord) {
-  const store = reviewAuthStore.readForWrite();
-  store.verifications = store.verifications.filter(
-    (v) => !(v.email === record.email && !v.verifiedAt),
+/**
+ * Stateless: the verificationId returned to the client is a signed JWT
+ * carrying the reviewer details and an HMAC of the code. No filesystem or
+ * DB state, so this works identically on Vercel and Cloudflare Workers.
+ * Codes are replayable within the 15-minute window (no single-use store).
+ */
+export async function createReviewAuth(input: {
+  email: string;
+  name: string;
+  phone: string;
+}): Promise<{ id: string; code: string }> {
+  const code = randomOtpCode();
+  const id = await signStatelessToken(
+    KIND,
+    {
+      email: input.email,
+      name: input.name,
+      phone: input.phone,
+      codeHash: hashOtpCode(KIND, code),
+    },
+    TTL_SECONDS,
   );
-  store.verifications.push(record);
-  reviewAuthStore.write(store);
+  return { id, code };
 }
 
 export async function findPendingReviewAuth(id: string): Promise<ReviewAuthRecord | undefined> {
-  const store = await reviewAuthStore.read();
-  return store.verifications.find((v) => v.id === id && !v.verifiedAt);
-}
-
-export function markReviewAuthVerified(id: string): ReviewAuthRecord | undefined {
-  const store = reviewAuthStore.readForWrite();
-  const record = store.verifications.find((v) => v.id === id);
-  if (!record) return undefined;
-  record.verifiedAt = new Date().toISOString();
-  reviewAuthStore.write(store);
-  return record;
-}
-
-export function createReviewAuthCode(): { id: string; code: string; codeHash: string } {
-  const code = String(Math.floor(100000 + Math.random() * 900000));
+  const payload = await verifyStatelessToken(KIND, id);
+  if (!payload) return undefined;
+  const { email, name, phone, codeHash, exp } = payload;
+  if (
+    typeof email !== "string" ||
+    typeof name !== "string" ||
+    typeof phone !== "string" ||
+    typeof codeHash !== "string"
+  ) {
+    return undefined;
+  }
   return {
-    id: randomUUID(),
-    code,
-    codeHash: hashValue(code),
+    id,
+    email,
+    name,
+    phone,
+    codeHash,
+    expiresAt: new Date((typeof exp === "number" ? exp : 0) * 1000).toISOString(),
   };
+}
+
+export function reviewAuthCodeMatches(record: ReviewAuthRecord, code: string): boolean {
+  return otpCodeMatches(KIND, code, record.codeHash);
 }

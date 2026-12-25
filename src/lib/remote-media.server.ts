@@ -1,31 +1,7 @@
-import { cloudinaryBusinessFolder, getCloudinary } from "@/lib/cloudinary.server";
-
-const UPLOAD_OPTS = {
-  overwrite: true,
-  resource_type: "image" as const,
-  format: "webp" as const,
-  quality: 85,
-};
-
-function uploadBufferToCloudinary(
-  buffer: Buffer,
-  folder: string,
-  publicId: string,
-): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const stream = getCloudinary().uploader.upload_stream(
-      { folder, public_id: publicId, ...UPLOAD_OPTS },
-      (error, result) => {
-        if (error || !result?.secure_url) {
-          reject(error ?? new Error(`Cloudinary upload failed for ${publicId}`));
-          return;
-        }
-        resolve(result.secure_url);
-      },
-    );
-    stream.end(buffer);
-  });
-}
+import {
+  cloudinaryBusinessFolder,
+  uploadImageToCloudinary,
+} from "@/lib/cloudinary.server";
 
 export async function uploadRemoteImageToCloudinary(
   imageUrl: string,
@@ -38,18 +14,11 @@ export async function uploadRemoteImageToCloudinary(
   }
 
   const folder = cloudinaryBusinessFolder(businessId);
-  const cloudinary = getCloudinary();
+  const opts = { folder, publicId, format: "webp", quality: 85 } as const;
 
   try {
-    const result = await cloudinary.uploader.upload(trimmed, {
-      folder,
-      public_id: publicId,
-      ...UPLOAD_OPTS,
-    });
-    if (!result?.secure_url) {
-      throw new Error(`Cloudinary upload failed for ${publicId}`);
-    }
-    return result.secure_url;
+    // Cloudinary fetches the remote URL itself.
+    return await uploadImageToCloudinary({ file: trimmed, ...opts });
   } catch (remoteErr) {
     console.warn(`Cloudinary remote fetch failed for ${publicId}, downloading locally:`, remoteErr);
 
@@ -57,9 +26,8 @@ export async function uploadRemoteImageToCloudinary(
     if (!response.ok) {
       throw new Error(`Failed to download image (${response.status}): ${trimmed}`);
     }
-
-    const input = Buffer.from(await response.arrayBuffer());
-    return uploadBufferToCloudinary(input, folder, publicId);
+    const blob = await response.blob();
+    return uploadImageToCloudinary({ file: blob, ...opts });
   }
 }
 

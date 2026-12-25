@@ -11,18 +11,6 @@ import { getFeaturedBusinesses, getPublicBusinessCount } from "@/lib/businesses"
 import { getAllArticles } from "@/lib/articles";
 import { getLocationStats } from "@/lib/locations";
 import { getReviewSummariesForBusinesses } from "@/lib/reviews.server";
-import { getUtilityTool } from "@/lib/tools/utility-registry";
-
-const FEATURED_TOOL_SLUGS = [
-  "image-compressor",
-  "qr-code-generator",
-  "meta-title-generator",
-  "word-counter",
-  "password-generator",
-  "business-name-generator",
-  "json-formatter",
-  "webp-to-png",
-] as const;
 
 const WHY_FEATURES = [
   {
@@ -43,12 +31,6 @@ const WHY_FEATURES = [
     description: "Your listing is optimized for local search with structured data, clean URLs, and fast performance.",
     color: "bg-emerald-50 border-emerald-200 text-emerald-700",
   },
-  {
-    image: "/brand/free-tools.png",
-    title: "100+ Free Tools",
-    description: "Access our full suite of free online tools for SEO, images, text, business documents, and more.",
-    color: "bg-purple-50 border-purple-200 text-purple-700",
-  },
 ];
 
 export default async function HomePage() {
@@ -61,7 +43,6 @@ export default async function HomePage() {
   const total = await getPublicBusinessCount();
   const reviewSummaries = await getReviewSummariesForBusinesses(featured.map((b) => b.id));
 
-  const featuredTools = FEATURED_TOOL_SLUGS.map((slug) => getUtilityTool(slug)).filter(Boolean);
   const articles = getAllArticles();
 
   return (
@@ -108,10 +89,10 @@ export default async function HomePage() {
               Why <span className="text-[#1274c0]">Submit Your Store</span>?
             </h2>
             <p className="mx-auto mt-2 max-w-xl text-sm text-[#717171]">
-              Everything you need to grow your local business — free listings, real reviews, SEO optimization, and powerful tools.
+              Everything you need to grow your local business — free listings, real reviews, and SEO optimization.
             </p>
           </div>
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {WHY_FEATURES.map((feature) => {
               const [bgColor, borderColor, textColor] = feature.color.split(" ");
               return (
@@ -182,50 +163,6 @@ export default async function HomePage() {
           </div>
         </section>
       )}
-
-      {/* Free Online Tools Showcase */}
-      <section className="border-t border-[#e0e0e0] bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-10">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-bold text-[#111]">
-                Free Online <span className="text-[#1274c0]">Tools</span>
-              </h2>
-              <p className="mt-1 text-sm text-[#717171]">
-                SEO, image processing, business generators, dev utilities &amp; more — all free.
-              </p>
-            </div>
-            <Link href="/tools" className="text-sm font-semibold text-[#1274c0] hover:underline">
-              View all 100+ tools →
-            </Link>
-          </div>
-
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {featuredTools.map((tool) => (
-              <Link
-                key={tool!.slug}
-                href={`/tools/${tool!.slug}`}
-                className="group flex items-start gap-3 rounded-lg border border-[#e0e0e0] bg-[#f7f7f7] p-4 shadow-sm transition hover:border-[#1274c0] hover:bg-white hover:shadow-md"
-              >
-                <span className="mt-0.5 flex-shrink-0 text-xl">{tool!.icon}</span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-1">
-                    <h3 className="text-sm font-bold text-[#111] group-hover:text-[#1274c0]">
-                      {tool!.name}
-                    </h3>
-                    <svg className="h-4 w-4 flex-shrink-0 text-[#ccc] transition-colors group-hover:text-[#1274c0]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                    </svg>
-                  </div>
-                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#717171]">
-                    {tool!.description}
-                  </p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* Blog Section */}
       <HomeBlogSection />

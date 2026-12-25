@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
-import { hashValue } from "@/lib/gbp";
 import { getClaimableBusiness } from "@/lib/claim-otp.server";
 import {
+  claimOtpCodeMatches,
   findPendingClaimOtp,
-  markClaimOtpVerified,
 } from "@/lib/claim-otp-store";
 import { updateBusiness } from "@/lib/businesses-write";
 import { createManageSession } from "@/lib/listing-verification-store";
@@ -45,11 +44,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Verification code expired. Request a new one." }, { status: 400 });
     }
 
-    if (record.codeHash !== hashValue(code)) {
+    if (!claimOtpCodeMatches(record, code)) {
       return NextResponse.json({ error: "Invalid verification code." }, { status: 400 });
     }
-
-    markClaimOtpVerified(verificationId);
 
     const business = await updateBusiness(businessId, {
       claimStatus: "claimed",
@@ -64,7 +61,7 @@ export async function POST(request: Request) {
     revalidatePath(`/business/${businessId}`);
     revalidatePath(`/claim/${businessId}`);
 
-    const { token } = createManageSession(businessId, record.email);
+    const { token } = await createManageSession(businessId, record.email);
     const manageUrl = `${getSiteUrl()}/manage-listing/${businessId}?token=${token}`;
 
     const cookieStore = await cookies();

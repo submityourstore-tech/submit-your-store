@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import pg from "pg";
 import { createSupabaseAdmin } from "@/lib/supabase-admin";
 import { getOutreachSetupSql } from "@/lib/outreach-setup-sql";
 
@@ -81,6 +80,10 @@ export async function applyOutreachMigrations(): Promise<{ ok: boolean; error?: 
     };
   }
 
+  // pg is admin-migration tooling only; dynamically imported so it stays
+  // out of core bundles. On Cloudflare the DB-password env vars are not
+  // set, so this returns the clean error above instead of attempting TCP.
+  const { default: pg } = await import("pg");
   const client = new pg.Client({
     connectionString: dbUrl,
     ssl: { rejectUnauthorized: false },

@@ -90,7 +90,7 @@ export async function POST(request: Request) {
     await updateBusiness(record.businessId, { claimStatus: "claimed" });
     revalidatePath(`/business/${record.businessId}`);
 
-    const { token } = createManageSession(record.businessId, record.businessEmail);
+    const { token } = await createManageSession(record.businessId, record.businessEmail);
     const baseUrl = getSiteUrl();
     const manageUrl = `${baseUrl}/manage-listing/${record.businessId}?token=${token}`;
 

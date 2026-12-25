@@ -7,7 +7,6 @@ import { SiteHeaderAuth } from "@/components/SiteHeaderAuth";
 
 const NAV_LINKS = [
   { href: "/listings", label: "Listings" },
-  { href: "/tools", label: "Free Tools" },
   { href: "/blog", label: "Blog" },
 ];
 

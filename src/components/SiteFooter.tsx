@@ -49,19 +49,9 @@ function WhatsAppIcon({ className }: { className?: string }) {
 
 const EXPLORE_LINKS: FooterLink[] = [
   { href: "/listings", label: "Listings" },
-  { href: "/tools", label: "Free Tools" },
   { href: "/blog", label: "Blog" },
   { href: "/blog", label: "Blog & Articles" },
   { href: "/how-it-works", label: "How It Works" },
-];
-
-const POPULAR_TOOLS_LINKS: FooterLink[] = [
-  { href: "/tools/image-compressor", label: "Image Compressor" },
-  { href: "/tools/qr-code-generator", label: "QR Code Generator" },
-  { href: "/tools/meta-title-generator", label: "Meta Title Generator" },
-  { href: "/tools/word-counter", label: "Word Counter" },
-  { href: "/tools/json-formatter", label: "JSON Formatter" },
-  { href: "/tools/business-name-generator", label: "Business Name Generator" },
 ];
 
 const COMPANY_LINKS: FooterLink[] = [
@@ -88,7 +78,7 @@ export function SiteFooter() {
   return (
     <footer className="mt-8 border-t border-[#e0e0e0] bg-[#f7f7f7]">
       <div className="mx-auto w-full max-w-6xl px-4 py-10">
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-5 lg:gap-8">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
           {/* Column 1: Logo + Description + Social */}
           <div className="sm:col-span-2 lg:col-span-1">
             <SiteLogo href="/" size="footer" />
@@ -113,7 +103,6 @@ export function SiteFooter() {
           </div>
 
           <FooterColumn title="Explore" links={EXPLORE_LINKS} />
-          <FooterColumn title="Popular Tools" links={POPULAR_TOOLS_LINKS} />
           <FooterColumn title="Company" links={COMPANY_LINKS} />
           <FooterColumn title="Legal" links={LEGAL_LINKS} />
         </div>

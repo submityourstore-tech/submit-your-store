@@ -1,23 +1,34 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import pg from "pg";
 import { resolveSupabaseDbUrl } from "@/lib/outreach-db.server";
 
 const SECURITY_MIGRATION = "20250622000000_fix_security_rls.sql";
 
 function loadSecuritySql(): string {
-  const sqlPath = path.join(process.cwd(), "supabase", "migrations", SECURITY_MIGRATION);
-  return readFileSync(sqlPath, "utf8");
+  try {
+    const sqlPath = path.join(process.cwd(), "supabase", "migrations", SECURITY_MIGRATION);
+    return readFileSync(sqlPath, "utf8");
+  } catch {
+    // Migration files are not in the Cloudflare Worker bundle; the admin
+    // UI then shows no SQL instead of 500ing. Run migrations via the
+    // Supabase SQL editor.
+    return "";
+  }
+}
+
+async function createPgClient(dbUrl: string) {
+  const { default: pg } = await import("pg");
+  return new pg.Client({
+    connectionString: dbUrl,
+    ssl: { rejectUnauthorized: false },
+  });
 }
 
 export async function checkSiteUsersRlsEnabled(): Promise<boolean> {
   const dbUrl = resolveSupabaseDbUrl();
   if (!dbUrl) return false;
 
-  const client = new pg.Client({
-    connectionString: dbUrl,
-    ssl: { rejectUnauthorized: false },
-  });
+  const client = await createPgClient(dbUrl);
 
   try {
     await client.connect();
@@ -46,14 +57,18 @@ export async function applySecurityRlsFix(): Promise<{ ok: boolean; error?: stri
     };
   }
 
-  const client = new pg.Client({
-    connectionString: dbUrl,
-    ssl: { rejectUnauthorized: false },
-  });
+  const client = await createPgClient(dbUrl);
 
   try {
     await client.connect();
-    await client.query(loadSecuritySql());
+    const sql = loadSecuritySql();
+    if (!sql.trim()) {
+      return {
+        ok: false,
+        error: "Migration SQL is not bundled on Cloudflare. Run it in the Supabase SQL editor.",
+      };
+    }
+    await client.query(sql);
     return { ok: true };
   } catch (err) {
     const message = err instanceof Error ? err.message : "Security migration failed.";

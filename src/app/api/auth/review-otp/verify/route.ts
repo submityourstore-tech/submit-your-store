@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
-import { hashValue } from "@/lib/gbp";
 import {
   findPendingReviewAuth,
-  markReviewAuthVerified,
+  reviewAuthCodeMatches,
 } from "@/lib/review-auth-store";
 import { upsertVerifiedReviewUser } from "@/lib/user-store";
 
@@ -24,11 +23,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Verification code expired. Request a new one." }, { status: 400 });
     }
 
-    if (record.codeHash !== hashValue(code.trim())) {
+    if (!reviewAuthCodeMatches(record, code.trim())) {
       return NextResponse.json({ error: "Invalid verification code." }, { status: 400 });
     }
 
-    markReviewAuthVerified(verificationId);
     const { user, tempPassword } = await upsertVerifiedReviewUser({
       name: record.name,
       email: record.email,

@@ -54,7 +54,13 @@ export function verticalSlugsForRouting(stat: VerticalStat): string[] {
 }
 
 export async function generateVerticalStaticParams(): Promise<{ vertical: string }[]> {
-  const stats = await getActiveVerticalStats();
+  let stats: VerticalStat[];
+  try {
+    stats = await getActiveVerticalStats();
+  } catch (err) {
+    console.warn("generateVerticalStaticParams skipped:", err);
+    return [];
+  }
   const slugs = new Set<string>();
   for (const stat of stats) {
     for (const slug of verticalSlugsForRouting(stat)) {

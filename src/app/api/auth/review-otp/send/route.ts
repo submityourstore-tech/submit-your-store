@@ -1,10 +1,7 @@
 import { NextResponse } from "next/server";
 import { sendReviewOtpEmail } from "@/lib/email";
 import { isValidEmail } from "@/lib/gbp";
-import {
-  createReviewAuthCode,
-  saveReviewAuth,
-} from "@/lib/review-auth-store";
+import { createReviewAuth } from "@/lib/review-auth-store";
 
 export async function POST(request: Request) {
   try {
@@ -28,15 +25,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Enter a valid mobile number." }, { status: 400 });
     }
 
-    const { id, code, codeHash } = createReviewAuthCode();
-    saveReviewAuth({
-      id,
-      email,
-      name,
-      phone,
-      codeHash,
-      expiresAt: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
-    });
+    const { id, code } = await createReviewAuth({ email, name, phone });
 
     const sent = await sendReviewOtpEmail({ to: email, code, name });
     if (!sent.ok) {

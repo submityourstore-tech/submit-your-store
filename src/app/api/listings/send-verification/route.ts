@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { startVerification } from "@/lib/listing-submit";
-import { mediaUrlsForPending } from "@/lib/listing-media";
 import type { NewListingPayload } from "@/types/listing";
 import type { SocialLinks } from "@/types/business";
 
@@ -49,7 +48,6 @@ export async function POST(request: Request) {
   let payload: NewListingPayload | undefined;
   if (body.type === "new") {
     const sessionId = body.uploadSessionId?.trim();
-    const media = sessionId ? mediaUrlsForPending(sessionId) : { gallery: [] as string[] };
 
     payload = {
       businessName: body.businessName.trim(),
@@ -66,8 +64,8 @@ export async function POST(request: Request) {
       description: body.description?.trim(),
       social: parseSocial(body),
       uploadSessionId: sessionId,
-      logo: body.logo?.trim() || media.logo,
-      gallery: body.gallery?.length ? body.gallery : media.gallery,
+      logo: body.logo?.trim(),
+      gallery: body.gallery?.length ? body.gallery.slice(0, 3) : [],
     };
   }
 

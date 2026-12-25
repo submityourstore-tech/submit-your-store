@@ -1,0 +1,39 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "submit-your-store",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  // Free-plan cache (no R2 — R2 activation requires a payment method):
+  // KV incremental cache + D1 tag cache, both included in Workers Free.
+  "kv_namespaces": [
+    {
+      "binding": "NEXT_INC_CACHE_KV",
+      "id": "61f9dafa6d834f9ba3c477cb240b2b9b"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "NEXT_TAG_CACHE_D1",
+      "database_name": "submit-your-store-tag-cache",
+      "database_id": "f91d106e-12ef-4fd5-9021-f684f4140ca9"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  },
+  "upload_source_maps": true,
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "submit-your-store"
+    }
+  ]
+  // No routes/custom domains yet: production domain stays on Vercel until
+  // the test deployment is verified and DNS cutover is approved.
+  // Secrets are set with `wrangler secret put` / dashboard, never here.
+}

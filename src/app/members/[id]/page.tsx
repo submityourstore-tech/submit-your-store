@@ -14,9 +14,16 @@ type PageProps = {
   params: Promise<{ id: string }>;
 };
 
+export const dynamicParams = true;
+
 export async function generateStaticParams() {
-  const ids = await getMemberIdsWithReviews();
-  return ids.map((id) => ({ id }));
+  try {
+    const ids = await getMemberIdsWithReviews();
+    return ids.map((id) => ({ id }));
+  } catch (err) {
+    console.warn("generateStaticParams (members) skipped:", err);
+    return [];
+  }
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {

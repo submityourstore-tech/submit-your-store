@@ -65,7 +65,7 @@ export const ARTICLES: Article[] = [
 <h3>Phone &amp; Website</h3>
 <p>Use a local phone number rather than a toll-free one — Google associates local numbers with geographic relevance. Link to your website's homepage or a location-specific landing page.</p>
 
-<blockquote><strong>Tip:</strong> Keep your Name, Address, and Phone (NAP) consistent everywhere — your website, social media, and directories. Use our <a href="/tools/nap-formatter">NAP Formatter</a> tool to generate a consistent citation format.</blockquote>
+<blockquote><strong>Tip:</strong> Keep your Name, Address, and Phone (NAP) consistent everywhere — your website, social media, and directories. Write it in one consistent format and copy that exact version into every directory.</blockquote>
 
 <h2 id="step-3-verify">Step 3 — Verify Your Business</h2>
 
@@ -91,7 +91,7 @@ export const ARTICLES: Article[] = [
 <p>A bare-bones listing with just a name and address will not rank well. Here is what to add:</p>
 
 <h3>Business Description</h3>
-<p>You get 750 characters. Lead with your main service and location. Naturally include keywords customers search for, but write for humans first. Use our <a href="/tools/company-description-generator">Company Description Generator</a> if you need a starting point.</p>
+<p>You get 750 characters. Lead with your main service and location. Naturally include keywords customers search for, but write for humans first. Draft a few versions and keep the one that sounds most like your business.</p>
 
 <h3>Photos &amp; Videos</h3>
 <p>Listings with photos receive <strong>42% more requests for directions</strong> and 35% more website clicks. Upload at least:</p>
@@ -117,7 +117,7 @@ export const ARTICLES: Article[] = [
 
 <ul>
   <li>Ask satisfied customers to leave a review right after the service.</li>
-  <li>Make it easy — share a direct review link. You can generate one with our <a href="/tools/review-link-generator">Review Link Generator</a>.</li>
+  <li>Make it easy — share a direct review link. Your Google Business Profile dashboard provides a short review link you can copy and share.</li>
   <li>Respond to every review, positive or negative, within 24–48 hours.</li>
   <li>Never buy fake reviews — Google detects patterns and can remove your listing entirely.</li>
 </ul>
@@ -172,14 +172,7 @@ export const ARTICLES: Article[] = [
 
 <p>Getting listed on Google Maps is the first step of any local SEO strategy. Once your profile is live, focus on building citations (mentions of your NAP on other directories), earning backlinks from local organizations, and keeping your profile updated with fresh posts, photos, and review responses.</p>
 
-<p>Explore our free tools to help you along the way:</p>
-
-<ul>
-  <li><a href="/tools/meta-title-generator">Meta Title Generator</a> — optimize your website's title tags</li>
-  <li><a href="/tools/local-business-schema-generator">Local Business Schema Generator</a> — add structured data to your site</li>
-  <li><a href="/tools/google-review-qr-generator">Google Review QR Generator</a> — print QR codes for easy review collection</li>
-  <li><a href="/tools/nap-formatter">NAP Formatter</a> — ensure citation consistency everywhere</li>
-</ul>
+<p>When you are ready, <a href="/list-your-business">list your business on Submit Your Store</a> so customers can find and review you here as well.</p>
 `,
   },
 
@@ -201,7 +194,7 @@ export const ARTICLES: Article[] = [
 
 <p>Enterprise SEO software can cost $200–$500 per month. For a local bakery, a solo consultant, or a brand-new startup, that is not realistic. The good news: the most impactful SEO tasks — writing meta tags, checking page speed, building structured data — can be done with free tools that deliver professional results.</p>
 
-<p>We built a suite of <a href="/tools">free SEO and utility tools</a> on Submit Your Store for exactly this reason. Combined with Google's own free offerings, you have everything you need to compete in search without spending a dollar.</p>
+<p>Combined with Google's own free offerings, the tools below give you everything you need to compete in search without spending a dollar.</p>
 
 <blockquote><strong>Principle:</strong> Tools do not replace strategy. Use them to execute faster, but always start with a plan: who is your customer, what are they searching for, and what content answers their question?</blockquote>
 
@@ -218,7 +211,7 @@ export const ARTICLES: Article[] = [
 
 <h3 id="tool-2">2. Meta Title &amp; Description Generator</h3>
 
-<p>Your title tag and meta description are the first things searchers see. A good title boosts click-through rate; a bad one gets ignored. Our <a href="/tools/meta-title-generator">Meta Title Generator</a> and <a href="/tools/meta-description-generator">Meta Description Generator</a> help you craft titles and descriptions that fit within Google's character limits and include your target keywords naturally.</p>
+<p>Your title tag and meta description are the first things searchers see. A good title boosts click-through rate; a bad one gets ignored. A meta title generator and meta description generator help you craft titles and descriptions that fit within Google's character limits and include your target keywords naturally.</p>
 
 <table>
   <thead>
@@ -232,45 +225,45 @@ export const ARTICLES: Article[] = [
 
 <h3 id="tool-3">3. Word Counter &amp; Readability Checker</h3>
 
-<p>Content length and readability both influence rankings. Our <a href="/tools/word-counter">Word Counter</a> gives you a real-time count of words, characters, sentences, and estimated reading time. Pair it with the <a href="/tools/readability-checker">Readability Checker</a> to see the Flesch-Kincaid grade level of your writing — aim for grade 8 or below to reach the widest audience.</p>
+<p>Content length and readability both influence rankings. A word counter gives you a real-time count of words, characters, sentences, and estimated reading time. Pair it with a readability checker to see the Flesch-Kincaid grade level of your writing — aim for grade 8 or below to reach the widest audience.</p>
 
 <h3 id="tool-4">4. Google PageSpeed Insights</h3>
 
-<p>Page speed is a confirmed ranking factor. Google PageSpeed Insights analyzes your page on both mobile and desktop, scoring it from 0–100 and providing specific recommendations (optimize images, reduce JavaScript, enable compression). You can quickly generate a test link using our <a href="/tools/page-speed-checker">Page Speed Insights Link</a> tool.</p>
+<p>Page speed is a confirmed ranking factor. Google PageSpeed Insights analyzes your page on both mobile and desktop, scoring it from 0–100 and providing specific recommendations (optimize images, reduce JavaScript, enable compression). You can run a test for any URL directly in PageSpeed Insights.</p>
 
 <h3 id="tool-5">5. Local Business Schema Generator</h3>
 
-<p>Structured data tells Google exactly what your business is, where it is, and when it is open. Our <a href="/tools/local-business-schema-generator">Local Business Schema Generator</a> builds valid JSON-LD markup you can paste into your site's HTML. This is essential for appearing in rich results and the local knowledge panel.</p>
+<p>Structured data tells Google exactly what your business is, where it is, and when it is open. A local business schema generator builds valid JSON-LD markup you can paste into your site's HTML. This is essential for appearing in rich results and the local knowledge panel.</p>
 
 <h3 id="tool-6">6. Open Graph &amp; Twitter Card Generator</h3>
 
-<p>When someone shares your page on Facebook, LinkedIn, or Twitter, Open Graph and Twitter Card tags control the image, title, and description that appear. Without them, social platforms guess — and usually guess wrong. Use our <a href="/tools/open-graph-generator">Open Graph Generator</a> and <a href="/tools/twitter-card-generator">Twitter Card Generator</a> to set them up in minutes.</p>
+<p>When someone shares your page on Facebook, LinkedIn, or Twitter, Open Graph and Twitter Card tags control the image, title, and description that appear. Without them, social platforms guess — and usually guess wrong. An open graph generator and a twitter card generator can set them up in minutes.</p>
 
 <h3 id="tool-7">7. NAP Formatter</h3>
 
-<p>NAP consistency (Name, Address, Phone) across every directory listing is critical for local SEO. Our <a href="/tools/nap-formatter">NAP Formatter</a> generates a standardized citation format you can copy and paste into Yelp, Facebook, BBB, and dozens of other directories.</p>
+<p>NAP consistency (Name, Address, Phone) across every directory listing is critical for local SEO. Writing your NAP in one standardized format gives you a clean version you can copy and paste into Yelp, Facebook, BBB, and dozens of other directories.</p>
 
 <h3 id="tool-8">8. XML Sitemap Generator</h3>
 
-<p>A sitemap tells search engines about every important page on your site. If you have a static site without a CMS that generates sitemaps automatically, our <a href="/tools/xml-sitemap-generator">XML Sitemap Generator</a> creates a valid sitemap you can upload to your server and submit in Google Search Console.</p>
+<p>A sitemap tells search engines about every important page on your site. If you have a static site without a CMS that generates sitemaps automatically, an XML sitemap generator creates a valid sitemap you can upload to your server and submit in Google Search Console.</p>
 
 <h3 id="tool-9">9. Robots.txt Generator</h3>
 
-<p>Your robots.txt file controls which pages search engines can and cannot crawl. A misconfigured robots.txt can accidentally block your entire site from being indexed. Our <a href="/tools/robots-txt-generator">Robots.txt Generator</a> creates a properly formatted file with allow/disallow rules, sitemap URL, and crawl delay settings.</p>
+<p>Your robots.txt file controls which pages search engines can and cannot crawl. A misconfigured robots.txt can accidentally block your entire site from being indexed. A robots.txt generator creates a properly formatted file with allow/disallow rules, sitemap URL, and crawl delay settings.</p>
 
 <h3 id="tool-10">10. URL Slug Generator</h3>
 
-<p>Clean, readable URLs improve both SEO and user experience. Instead of <code>/page?id=847&ref=nav</code>, you want <code>/free-seo-tools-small-business</code>. Our <a href="/tools/url-slug-generator">URL Slug Generator</a> converts any text into a lowercase, hyphenated slug ready for your CMS.</p>
+<p>Clean, readable URLs improve both SEO and user experience. Instead of <code>/page?id=847&ref=nav</code>, you want <code>/free-seo-tools-small-business</code>. A URL slug generator converts any text into a lowercase, hyphenated slug ready for your CMS.</p>
 
 <h2 id="how-to-use">How to Use These Tools Together</h2>
 
 <p>Here is a practical workflow for a small business owner publishing a new blog post or landing page:</p>
 
 <ol>
-  <li><strong>Write your content</strong> and paste it into the <a href="/tools/word-counter">Word Counter</a> to check length (aim for 800+ words for blog posts).</li>
-  <li><strong>Run the <a href="/tools/readability-checker">Readability Checker</a></strong> and simplify any sentences scoring above grade 10.</li>
-  <li><strong>Generate a URL slug</strong> with the <a href="/tools/url-slug-generator">URL Slug Generator</a>.</li>
-  <li><strong>Write a meta title and description</strong> using the generators — hit the green character limit indicators.</li>
+  <li><strong>Write your content</strong> and check its length with a word counter (aim for 800+ words for blog posts).</li>
+  <li><strong>Run a readability checker</strong> and simplify any sentences scoring above grade 10.</li>
+  <li><strong>Generate a URL slug</strong> with a URL slug generator.</li>
+  <li><strong>Write a meta title and description</strong> and check them against the character limits in the table above.</li>
   <li><strong>Add Open Graph tags</strong> so your page looks professional on social media.</li>
   <li><strong>If applicable, add schema markup</strong> — local business, FAQ, or article schema.</li>
   <li><strong>Publish and submit</strong> the URL in Google Search Console for indexing.</li>
@@ -280,17 +273,17 @@ export const ARTICLES: Article[] = [
 <h2 id="bonus-tools">Bonus: Tools We Also Recommend</h2>
 
 <ul>
-  <li><a href="/tools/keyword-density-checker">Keyword Density Checker</a> — make sure you are not over- or under-using your target keyword.</li>
-  <li><a href="/tools/canonical-tag-generator">Canonical Tag Generator</a> — prevent duplicate content issues if you have similar pages.</li>
-  <li><a href="/tools/serp-snippet-preview">SERP Snippet Preview</a> — see exactly how your page will look in Google before you publish.</li>
-  <li><a href="/tools/google-index-checker">Google Index Checker</a> — verify that your page is actually appearing in Google's index.</li>
+  <li>Keyword Density Checker — make sure you are not over- or under-using your target keyword.</li>
+  <li>Canonical Tag Generator — prevent duplicate content issues if you have similar pages.</li>
+  <li>SERP Snippet Preview — see exactly how your page will look in Google before you publish.</li>
+  <li>Google Index Checker — verify that your page is actually appearing in Google's index.</li>
 </ul>
 
 <h2 id="final-thoughts">Final Thoughts</h2>
 
 <p>You do not need an expensive SEO subscription to rank in local search. With the right free tools and a consistent content strategy, small businesses can compete with much larger competitors. Start with the basics — meta tags, schema, speed, and reviews — and build from there.</p>
 
-<p>Explore all of our <a href="/tools">free SEO and business tools</a>, or <a href="/list-your-business">list your business</a> for free to start building your online presence today.</p>
+<p><a href="/list-your-business">List your business</a> for free to start building your online presence today.</p>
 `,
   },
 
@@ -339,7 +332,7 @@ export const ARTICLES: Article[] = [
 
 <p>The single biggest mistake businesses make with citations is <strong>inconsistency</strong>. If your Google listing says "123 Main Street, Suite 4" but Yelp says "123 Main St #4" and Facebook says "123 Main Street," search engines are not sure which is correct. This confusion weakens your local rankings.</p>
 
-<p>Pick one canonical format for your NAP and use it everywhere. Our <a href="/tools/nap-formatter">NAP Formatter</a> generates a clean, standardized version of your business information that you can copy and paste into every directory.</p>
+<p>Pick one canonical format for your NAP and use it everywhere. Writing it in one standardized format gives you a clean version of your business information that you can copy and paste into every directory.</p>
 
 <h3>Common Inconsistencies to Watch For</h3>
 
@@ -413,14 +406,9 @@ export const ARTICLES: Article[] = [
   </tbody>
 </table>
 
-<h2 id="tools-to-help">Tools to Help You Build Citations</h2>
+<h2 id="keep-citations-current">Keep Your Citations Current</h2>
 
-<ul>
-  <li><a href="/tools/nap-formatter">NAP Formatter</a> — generate a consistent NAP format for all directories</li>
-  <li><a href="/tools/local-business-schema-generator">Local Business Schema Generator</a> — add structured data to your own website</li>
-  <li><a href="/tools/google-maps-embed-generator">Google Maps Embed Generator</a> — add a map to your website's contact page</li>
-  <li><a href="/tools/business-hours-generator">Business Hours Generator</a> — format hours consistently for directories</li>
-</ul>
+<p>Whenever your name, address, phone number, or hours change, update your Google Business Profile first, then work through the directories above with the same details. Adding structured data and an embedded map to your own website also helps search engines connect your site with your listings.</p>
 
 <h2 id="conclusion">Conclusion</h2>
 
@@ -437,7 +425,7 @@ export const ARTICLES: Article[] = [
     slug: "optimize-business-description-seo",
     title: "How to Optimize Your Business Description for SEO",
     description:
-      "Learn how to write business descriptions that rank in search engines and convert visitors into customers. Includes examples, keyword tips, and a free generator tool.",
+      "Learn how to write business descriptions that rank in search engines and convert visitors into customers. Includes examples and practical keyword and writing tips.",
     category: "Content Marketing",
     author: AUTHOR,
     publishedAt: "2026-07-02",
@@ -518,11 +506,11 @@ export const ARTICLES: Article[] = [
   </tbody>
 </table>
 
-<h2 id="use-our-generator">Generate Yours Automatically</h2>
+<h2 id="draft-yours">Drafting Yours</h2>
 
-<p>If you are staring at a blank text field, our <a href="/tools/company-description-generator">Company Description Generator</a> can help. Enter your business name, industry, location, and key services, and it will produce a professional starting point you can customize.</p>
+<p>If you are staring at a blank text field, start with a simple formula: who you are, what you do, where you serve, and one proof point such as years in business or a rating. Write two or three versions, read them aloud, and keep the clearest one.</p>
 
-<p>You can also use the <a href="/tools/keyword-density-checker">Keyword Density Checker</a> to analyze your description after writing it — make sure your target keyword appears 2–3 times without being overused.</p>
+<p>After writing, re-read the description to check your target keyword appears 2–3 times without being overused.</p>
 
 <h2 id="final-tips">Final Tips</h2>
 
@@ -544,7 +532,7 @@ export const ARTICLES: Article[] = [
     slug: "schema-markup-local-business-guide",
     title: "Understanding Schema Markup for Local Businesses: A Practical Guide",
     description:
-      "Learn what schema markup is, which types matter for local businesses, how to implement JSON-LD structured data, and how to test it — with free generator tools.",
+      "Learn what schema markup is, which types matter for local businesses, how to implement JSON-LD structured data, and how to test it.",
     category: "Technical SEO",
     author: AUTHOR,
     publishedAt: "2026-07-08",
@@ -574,32 +562,26 @@ export const ARTICLES: Article[] = [
 <h3>1. LocalBusiness Schema</h3>
 <p>This is the foundation. It tells Google your business name, address, phone number, hours, geo-coordinates, payment methods, and more. Every local business website should have this.</p>
 
-<p>Generate yours instantly with our <a href="/tools/local-business-schema-generator">Local Business Schema Generator</a>.</p>
 
 <h3>2. Organization Schema</h3>
 <p>Broader than LocalBusiness, Organization schema describes your company at a higher level — logo, social profiles, founding date, and contact information. It helps Google build a comprehensive knowledge panel.</p>
 
-<p>Use our <a href="/tools/organization-schema-generator">Organization Schema Generator</a> to create it.</p>
 
 <h3>3. FAQ Schema</h3>
 <p>If your website has a FAQ section, wrapping it in FAQPage schema lets Google display expandable questions and answers directly in search results. This can dramatically increase your SERP real estate.</p>
 
-<p>Build yours with our <a href="/tools/faq-schema-generator">FAQ Schema Generator</a>.</p>
 
 <h3>4. Review / AggregateRating Schema</h3>
 <p>Display star ratings in search results. If your site collects reviews, AggregateRating schema tells Google the average rating, review count, and best/worst rating. Note: Google has strict guidelines — only use this for genuine, first-party reviews.</p>
 
-<p>Create it with the <a href="/tools/review-schema-generator">Review Schema Generator</a>.</p>
 
 <h3>5. Service Schema</h3>
 <p>Service businesses (plumbers, lawyers, consultants) can describe individual services with descriptions, pricing, and availability. This helps Google match your page to service-specific queries.</p>
 
-<p>Try our <a href="/tools/service-schema-generator">Service Schema Generator</a>.</p>
 
 <h3>6. Breadcrumb Schema</h3>
 <p>Breadcrumb markup shows your site hierarchy in search results (Home &gt; Services &gt; Plumbing). This improves navigation understanding and click-through rate.</p>
 
-<p>Generate it with the <a href="/tools/breadcrumb-schema-generator">Breadcrumb Schema Generator</a>.</p>
 
 <table>
   <thead>
@@ -651,7 +633,7 @@ export const ARTICLES: Article[] = [
 }</code></pre>
 
 <h3>Where to Place It</h3>
-<p>Paste the <code>&lt;script type="application/ld+json"&gt;...&lt;/script&gt;</code> block in your page's <code>&lt;head&gt;</code> section. If you use a CMS like WordPress, plugins like Yoast or Rank Math can inject it for you. If you have a static site, paste it manually or use our generators to create the code.</p>
+<p>Paste the <code>&lt;script type="application/ld+json"&gt;...&lt;/script&gt;</code> block in your page's <code>&lt;head&gt;</code> section. If you use a CMS like WordPress, plugins like Yoast or Rank Math can inject it for you. If you have a static site, paste it manually or use a schema generator to create the code.</p>
 
 <h2 id="testing">How to Test Your Schema Markup</h2>
 
@@ -673,23 +655,11 @@ export const ARTICLES: Article[] = [
   <li><strong>Not updating schema after business changes.</strong> If you change your hours, phone number, or address, update your schema too.</li>
 </ul>
 
-<h2 id="getting-started">Getting Started: Use Our Free Generators</h2>
+<h2 id="getting-started">Getting Started</h2>
 
-<p>You do not need to write JSON-LD by hand. Our free schema generators produce valid, ready-to-use code:</p>
+<p>You do not need to add every schema type at once. Start with LocalBusiness schema, validate it with Google's Rich Results Test, then add FAQ, Review, or Service schema where it matches content already visible on your pages.</p>
 
-<ul>
-  <li><a href="/tools/local-business-schema-generator">Local Business Schema Generator</a></li>
-  <li><a href="/tools/organization-schema-generator">Organization Schema Generator</a></li>
-  <li><a href="/tools/faq-schema-generator">FAQ Schema Generator</a></li>
-  <li><a href="/tools/article-schema-generator">Article Schema Generator</a></li>
-  <li><a href="/tools/product-schema-generator">Product Schema Generator</a></li>
-  <li><a href="/tools/review-schema-generator">Review Schema Generator</a></li>
-  <li><a href="/tools/service-schema-generator">Service Schema Generator</a></li>
-  <li><a href="/tools/breadcrumb-schema-generator">Breadcrumb Schema Generator</a></li>
-  <li><a href="/tools/event-schema-generator">Event Schema Generator</a></li>
-</ul>
-
-<p>Pick the schema types relevant to your business, generate the code, paste it into your site, and validate with Google's tools. The whole process takes less than 30 minutes and the SEO benefits are permanent.</p>
+<p>Pick the schema types relevant to your business, write or generate the code, paste it into your site, and validate it with Google's tools. The whole process takes less than 30 minutes and the SEO benefits are permanent.</p>
 `,
   },
 ];

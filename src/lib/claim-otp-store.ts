@@ -1,9 +1,13 @@
-import { randomUUID } from "crypto";
-import path from "path";
-import { hashValue } from "@/lib/gbp";
-import { createJsonStore } from "@/lib/json-store-cache.server";
+import {
+  hashOtpCode,
+  otpCodeMatches,
+  randomOtpCode,
+  signStatelessToken,
+  verifyStatelessToken,
+} from "@/lib/stateless-token.server";
 
-const STORE_PATH = path.join(process.cwd(), "data", "claim-otp-verifications.json");
+const KIND = "claim-otp";
+const TTL_SECONDS = 15 * 60;
 
 export type ClaimOtpRecord = {
   id: string;
@@ -15,47 +19,54 @@ export type ClaimOtpRecord = {
   verifiedAt?: string;
 };
 
-type ClaimOtpStore = {
-  verifications: ClaimOtpRecord[];
-};
-
-const claimOtpStore = createJsonStore<ClaimOtpStore>({
-  path: STORE_PATH,
-  cacheKey: "claim-otp-verifications",
-  tag: "claim-otp-verifications",
-  revalidate: 60,
-  pretty: true,
-  fallback: () => ({ verifications: [] }),
-});
-
-export function saveClaimOtp(record: ClaimOtpRecord) {
-  const store = claimOtpStore.readForWrite();
-  store.verifications = store.verifications.filter(
-    (v) => !(v.businessId === record.businessId && !v.verifiedAt),
+/**
+ * Stateless: the verificationId returned to the client is a signed JWT
+ * carrying the claim details and an HMAC of the code. No filesystem or DB
+ * state, so this works identically on Vercel and Cloudflare Workers.
+ * Codes are replayable within the 15-minute window (no single-use store);
+ * claiming an already-claimed listing is rejected by getClaimableBusiness.
+ */
+export async function createClaimOtp(input: {
+  businessId: string;
+  businessName: string;
+  email: string;
+}): Promise<{ id: string; code: string }> {
+  const code = randomOtpCode();
+  const id = await signStatelessToken(
+    KIND,
+    {
+      businessId: input.businessId,
+      businessName: input.businessName,
+      email: input.email,
+      codeHash: hashOtpCode(KIND, code),
+    },
+    TTL_SECONDS,
   );
-  store.verifications.push(record);
-  claimOtpStore.write(store);
+  return { id, code };
 }
 
 export async function findPendingClaimOtp(id: string): Promise<ClaimOtpRecord | undefined> {
-  const store = await claimOtpStore.read();
-  return store.verifications.find((v) => v.id === id && !v.verifiedAt);
-}
-
-export function markClaimOtpVerified(id: string): ClaimOtpRecord | undefined {
-  const store = claimOtpStore.readForWrite();
-  const record = store.verifications.find((v) => v.id === id);
-  if (!record) return undefined;
-  record.verifiedAt = new Date().toISOString();
-  claimOtpStore.write(store);
-  return record;
-}
-
-export function createClaimOtpCode(): { id: string; code: string; codeHash: string } {
-  const code = String(Math.floor(100000 + Math.random() * 900000));
+  const payload = await verifyStatelessToken(KIND, id);
+  if (!payload) return undefined;
+  const { businessId, businessName, email, codeHash, exp } = payload;
+  if (
+    typeof businessId !== "string" ||
+    typeof businessName !== "string" ||
+    typeof email !== "string" ||
+    typeof codeHash !== "string"
+  ) {
+    return undefined;
+  }
   return {
-    id: randomUUID(),
-    code,
-    codeHash: hashValue(code),
+    id,
+    businessId,
+    businessName,
+    email,
+    codeHash,
+    expiresAt: new Date((typeof exp === "number" ? exp : 0) * 1000).toISOString(),
   };
+}
+
+export function claimOtpCodeMatches(record: ClaimOtpRecord, code: string): boolean {
+  return otpCodeMatches(KIND, code, record.codeHash);
 }

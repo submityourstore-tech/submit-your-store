@@ -1,18 +1,28 @@
 import { NextResponse } from "next/server";
+import { randomUUID } from "crypto";
 import {
-  businessMediaDir,
-  pendingMediaDir,
-  publicUrlFromPath,
-  saveGalleryFile,
-  saveLogoFile,
-} from "@/lib/listing-media";
-import { processGalleryImage, processLogoImage, validateImageBuffer } from "@/lib/image-process";
+  cloudinaryBusinessFolder,
+  cloudinaryPendingFolder,
+  uploadImageToCloudinary,
+} from "@/lib/cloudinary.server";
 import { validateManageToken } from "@/lib/listing-verification-store";
 
-export const runtime = "nodejs";
-
 const MAX_BYTES = 8 * 1024 * 1024;
+const ALLOWED_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+  "image/avif",
+]);
 
+/**
+ * Uploads go straight to Cloudinary (signed REST). The old flow wrote
+ * processed files to public/uploads via sharp + fs, which cannot work on
+ * Cloudflare Workers and was already broken on Vercel's read-only FS.
+ * Resizing/format conversion is done by Cloudinary incoming
+ * transformations (logo max 256px, gallery max 1200px, webp).
+ */
 export async function POST(request: Request) {
   try {
     const form = await request.formData();
@@ -31,34 +41,38 @@ export async function POST(request: Request) {
     if (file.size > MAX_BYTES) {
       return NextResponse.json({ error: "File too large (max 8 MB)." }, { status: 400 });
     }
+    if (file.type && !ALLOWED_TYPES.has(file.type)) {
+      return NextResponse.json(
+        { error: "Invalid image file. Use JPEG, PNG, WebP, GIF or AVIF." },
+        { status: 400 },
+      );
+    }
 
-    let targetDir: string;
+    let folder: string;
     if (businessId) {
       if (!token || !(await validateManageToken(businessId, token))) {
         return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
       }
-      targetDir = businessMediaDir(businessId);
+      folder = cloudinaryBusinessFolder(businessId);
     } else if (sessionId) {
-      targetDir = pendingMediaDir(sessionId);
+      folder = cloudinaryPendingFolder(sessionId);
     } else {
       return NextResponse.json({ error: "Missing session or business id." }, { status: 400 });
     }
 
-    const input = Buffer.from(await file.arrayBuffer());
-    await validateImageBuffer(input);
-
-    const processed =
-      type === "logo" ? await processLogoImage(input) : await processGalleryImage(input);
-
-    const savedPath =
-      type === "logo"
-        ? saveLogoFile(targetDir, processed)
-        : saveGalleryFile(targetDir, processed).filePath;
-
-    return NextResponse.json({
-      url: publicUrlFromPath(savedPath),
-      type,
+    const publicId =
+      type === "logo" ? "logo" : `gallery-${randomUUID().slice(0, 8)}`;
+    const url = await uploadImageToCloudinary({
+      file,
+      folder,
+      publicId,
+      transformation:
+        type === "logo" ? "w_256,h_256,c_limit" : "w_1200,h_1200,c_limit",
+      format: "webp",
+      quality: type === "logo" ? 86 : 82,
     });
+
+    return NextResponse.json({ url, type });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Upload failed.";
     return NextResponse.json({ error: message }, { status: 400 });

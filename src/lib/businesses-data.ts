@@ -16,7 +16,7 @@ async function fetchBusinessesFromSupabase(): Promise<Business[]> {
 }
 
 const getCachedBusinesses = unstable_cache(fetchBusinessesFromSupabase, ["businesses-all"], {
-  revalidate: 300,
+  revalidate: 3600, // KV free writes budget; freshness via "businesses" tag
   tags: ["businesses"],
 });
 

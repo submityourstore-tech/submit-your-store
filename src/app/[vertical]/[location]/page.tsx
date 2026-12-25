@@ -33,16 +33,24 @@ type PageProps = {
 export const dynamicParams = true;
 
 export async function generateStaticParams() {
-  const params: { vertical: string; location: string }[] = [];
-  for (const vertical of await getActiveVerticalStats()) {
-    const querySlug = vertical.slug === "home-services" ? "hvac" : vertical.slug;
-    for (const vSlug of verticalSlugsForRouting(vertical)) {
-      for (const loc of await getLocationStats("TX", querySlug)) {
-        params.push({ vertical: vSlug, location: loc.slug });
+  // If Supabase is unreachable at build time, prerender nothing and let
+  // pages render on demand (dynamicParams + ISR) instead of failing the
+  // whole build. This also lets CI/Cloudflare builds run without DB access.
+  try {
+    const params: { vertical: string; location: string }[] = [];
+    for (const vertical of await getActiveVerticalStats()) {
+      const querySlug = vertical.slug === "home-services" ? "hvac" : vertical.slug;
+      for (const vSlug of verticalSlugsForRouting(vertical)) {
+        for (const loc of await getLocationStats("TX", querySlug)) {
+          params.push({ vertical: vSlug, location: loc.slug });
+        }
       }
     }
+    return params;
+  } catch (err) {
+    console.warn("generateStaticParams (vertical/location) skipped:", err);
+    return [];
   }
-  return params;
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {

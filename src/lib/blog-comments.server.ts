@@ -49,7 +49,7 @@ async function fetchCommentsForBlog(blogSlug: string): Promise<BlogComment[]> {
 
 const getCachedComments = (blogSlug: string) =>
   unstable_cache(() => fetchCommentsForBlog(blogSlug), ["blog-comments", blogSlug], {
-    revalidate: 60,
+    revalidate: 300, // KV free writes budget; freshness via "blog-comments" tags
     tags: ["blog-comments", `blog-comments-${blogSlug}`],
   });
 

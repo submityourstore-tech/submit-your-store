@@ -3,7 +3,6 @@ import { revalidatePath } from "next/cache";
 import { publishNewListing } from "@/lib/businesses-write";
 import { checkListingAvailability } from "@/lib/listing-check";
 import { ensureResolvedGbpUrl, isValidEmail } from "@/lib/gbp";
-import { mediaUrlsForPending } from "@/lib/listing-media";
 import { revalidateBusinessListingPaths } from "@/lib/revalidate-paths";
 import { getCurrentUser } from "@/lib/user-auth.server";
 import type { NewListingPayload } from "@/types/listing";
@@ -43,7 +42,6 @@ function buildNewListingPayload(body: {
   gallery?: string[];
 }): NewListingPayload {
   const sessionId = body.uploadSessionId?.trim();
-  const media = sessionId ? mediaUrlsForPending(sessionId) : { gallery: [] as string[] };
 
   return {
     businessName: body.businessName!.trim(),
@@ -61,8 +59,8 @@ function buildNewListingPayload(body: {
     description: body.description?.trim(),
     social: body.social,
     uploadSessionId: sessionId,
-    logo: body.logo?.trim() || media.logo,
-    gallery: body.gallery?.length ? body.gallery : media.gallery,
+    logo: body.logo?.trim(),
+    gallery: body.gallery?.length ? body.gallery.slice(0, 3) : [],
   };
 }
 

@@ -1,5 +1,4 @@
 import { reverseGeocodeNominatim } from "@/lib/geocode";
-import { scrapeGbpAddressWithPlaywright } from "@/lib/gbp-playwright";
 
 export type GbpAddressResult = {
   businessName?: string;
@@ -171,16 +170,10 @@ export async function fetchGbpAddress(
   }
   if (scraped?.address) return scraped;
 
-  if (!options?.skipPlaywright) {
-    const playwright = await scrapeGbpAddressWithPlaywright(gbpUrl);
-    if (playwright?.address) {
-      if ((playwright.lat === 0 || playwright.lon === 0) && parsed.lat != null && parsed.lon != null) {
-        playwright.lat = parsed.lat;
-        playwright.lon = parsed.lon;
-      }
-      return playwright;
-    }
-  }
-
+  // The old Playwright/Chromium GBP scrape was removed for the Cloudflare
+  // Workers migration: Chromium cannot run on Workers, and even a dynamic
+  // import pulled playwright-core into the Worker bundle and broke the
+  // OpenNext build. Places API, reverse-geocode and HTML scrape remain.
+  void options;
   return null;
 }

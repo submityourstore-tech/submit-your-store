@@ -4,10 +4,7 @@ import {
   getClaimableBusiness,
   validateClaimBusinessEmail,
 } from "@/lib/claim-otp.server";
-import {
-  createClaimOtpCode,
-  saveClaimOtp,
-} from "@/lib/claim-otp-store";
+import { createClaimOtp } from "@/lib/claim-otp-store";
 
 export async function POST(request: Request) {
   try {
@@ -29,14 +26,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: validated.error }, { status: 400 });
     }
 
-    const { id, code, codeHash } = createClaimOtpCode();
-    saveClaimOtp({
-      id,
+    const { id, code } = await createClaimOtp({
       businessId: loaded.business.id,
       businessName: loaded.business.name,
       email: validated.email,
-      codeHash,
-      expiresAt: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
     });
 
     const sent = await sendReviewOtpEmail({

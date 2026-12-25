@@ -36,8 +36,13 @@ type PageProps = {
 export const dynamicParams = true;
 
 export async function generateStaticParams() {
-  const listings = await getPublicBusinessList();
-  return listings.map((b) => ({ id: b.id }));
+  try {
+    const listings = await getPublicBusinessList();
+    return listings.map((b) => ({ id: b.id }));
+  } catch (err) {
+    console.warn("generateStaticParams (business) skipped:", err);
+    return [];
+  }
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {

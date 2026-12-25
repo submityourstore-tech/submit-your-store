@@ -27,7 +27,7 @@ async function fetchBlogCityBusinesses(city: string, state: string): Promise<Bus
 export function getBlogCityBusinesses(city: string, state = "TX"): Promise<Business[]> {
   const key = `${city.trim().toLowerCase()}|${state.trim().toUpperCase()}`;
   return unstable_cache(() => fetchBlogCityBusinesses(city, state), ["blog-city-businesses", key], {
-    revalidate: 300,
+    revalidate: 3600, // KV free writes budget; freshness via "businesses" tag
     tags: ["businesses", `blog-city-${key}`],
   })();
 }

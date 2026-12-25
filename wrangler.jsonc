@@ -8,10 +8,19 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
-  "r2_buckets": [
+  // Free-plan cache (no R2 — R2 activation requires a payment method):
+  // KV incremental cache + D1 tag cache, both included in Workers Free.
+  "kv_namespaces": [
     {
-      "binding": "NEXT_INC_CACHE_R2_BUCKET",
-      "bucket_name": "submit-your-store-inc-cache"
+      "binding": "NEXT_INC_CACHE_KV",
+      "id": "61f9dafa6d834f9ba3c477cb240b2b9b"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "NEXT_TAG_CACHE_D1",
+      "database_name": "submit-your-store-tag-cache",
+      "database_id": "f91d106e-12ef-4fd5-9021-f684f4140ca9"
     }
   ],
   "observability": {

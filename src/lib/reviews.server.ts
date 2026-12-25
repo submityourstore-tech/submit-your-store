@@ -47,7 +47,7 @@ async function fetchAllReviewsFromSupabase(): Promise<SiteReview[]> {
 }
 
 const getCachedReviews = unstable_cache(fetchAllReviewsFromSupabase, ["site-reviews-all"], {
-  revalidate: 60,
+  revalidate: 600, // KV free writes budget; freshness via "site-reviews" tag
   tags: ["site-reviews"],
 });
 

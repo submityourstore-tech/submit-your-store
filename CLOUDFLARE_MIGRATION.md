@@ -16,25 +16,33 @@ test deployment is verified and DNS cutover is approved.
 - `wrangler.jsonc`: worker name `submit-your-store`, main
   `.open-next/worker.js`, `compatibility_date: 2026-12-17`,
   flags `nodejs_compat` + `global_fetch_strictly_public`, static assets
-  binding `ASSETS`, R2 binding `NEXT_INC_CACHE_R2_BUCKET`
-  (bucket `submit-your-store-inc-cache`), `WORKER_SELF_REFERENCE`
+  binding `ASSETS`, KV binding `NEXT_INC_CACHE_KV` (namespace
+  `submit-your-store-inc-cache`, id `61f9dafa6d834f9ba3c477cb240b2b9b`),
+  D1 binding `NEXT_TAG_CACHE_D1` (database `submit-your-store-tag-cache`,
+  id `f91d106e-12ef-4fd5-9021-f684f4140ca9`), `WORKER_SELF_REFERENCE`
   service binding, source maps, observability on. `public/_headers`
   gives `/_next/static/*` immutable caching (static assets bypass the
   Worker, so next.config headers don't reach them).
   **No routes/custom domains in config yet** — added at cutover.
-- `open-next.config.ts`: R2 incremental cache. ISR pages and the
-  `unstable_cache` Supabase businesses read (tag `businesses`) live in R2
-  instead of re-rendering/re-querying per request. Without this, every
-  page view would SSR and hit Supabase. The R2 bucket must be created
-  before first deploy; `opennextjs-cloudflare populateCache` (or first
-  requests) fills it. Tag-cache/revalidation queue are left at defaults;
-  `revalidatePath`/`revalidateTag` calls in admin/listing routes are
-  best-effort until a tag cache is added — data also refreshes via the
-  300s `unstable_cache` revalidate on the businesses read. Recommended
-  pre-cutover addition (OpenNext "small site" recipe): D1 tag cache
-  (`NEXT_TAG_CACHE_D1` binding + `revalidations` table) and Durable
-  Object queue (`NEXT_CACHE_DO_QUEUE` / `DOQueueHandler` + migration),
-  since admin/listing routes use `revalidateTag`/`revalidatePath`.
+- `open-next.config.ts`: **KV incremental cache + D1 tag cache — no R2.**
+  The owner wants to stay completely free with no payment method on file;
+  activating R2 requires adding a card/PayPal (even at $0/month), so R2
+  was dropped (2026-12-25). KV and D1 are both included in the Workers
+  Free plan and were created via API with no payment method: KV namespace
+  `submit-your-store-inc-cache`, D1 database `submit-your-store-tag-cache`
+  with the `revalidations` table created. ISR pages and `unstable_cache`
+  data live in KV instead of re-rendering/re-querying per request;
+  `revalidateTag`/`revalidatePath` in admin/listing routes work via the
+  D1 tag cache. Trade-offs vs R2: KV is eventually consistent (a
+  just-revalidated entry can serve stale for up to ~60s) and the Free
+  plan caps KV at **1,000 writes/day** (100k reads/day, 1 GB storage).
+  Mitigations: pages have no time-based ISR revalidate (SSG + on-demand
+  only), build cache is ~177 entries/14 MB (populate fits the write
+  budget), `unstable_cache` intervals were raised (businesses/blog-city
+  300s→3600s, reviews 60s→600s, votes 120s→600s, blog comments
+  60s→300s; all are tag-invalidated on write), and the adapter swallows
+  cache-set failures — hitting the write cap means re-rendering, not
+  errors. Revalidation queue stays at the default (no DO queue yet).
   Always deploy with `opennextjs-cloudflare deploy` (populates cache),
   not plain `wrangler deploy`.
 - **Images: `images.unoptimized: true`.** Workers has no built-in Next
@@ -150,13 +158,13 @@ Env vars are two stores: Workers Builds *build variables/secrets*
 
 Alternatives:
 - **Wrangler deploy with an API token** the user creates (Workers
-  Scripts Edit + R2 + account read): works from any machine/CI, but the
+  Scripts Edit + KV/D1 + account read): works from any machine/CI, but the
   token must be created by the user and stored securely; not needed if
   Workers Builds is used.
 - **Connector API upload** (`/opt/hatch/bin/cloudflare execute`): the
   connector can call the Workers API, but uploading an OpenNext bundle
-  (745 asset files + module graph + R2 binding + secrets) through it is
-  impractical/fragile. Use it for account/zone/R2/DNS management instead.
+  (745 asset files + module graph + KV/D1 bindings + secrets) through it is
+  impractical/fragile. Use it for account/zone/KV/D1/DNS management instead.
   A workers.dev test deploy was therefore **not** attempted in phase 1:
   it needs either Workers Builds, an API token, or dashboard action.
 
@@ -172,16 +180,15 @@ User (or user-approved):
 3. Approve transferring env values from Vercel (reading decrypted values
    needs explicit approval) or copy them into Cloudflare dashboard
    manually. Never paste secrets in chat.
-4. Create the R2 bucket `submit-your-store-inc-cache` (dashboard, or
-   approve connector API creation). R2 free tier covers this use;
-   enabling R2 may require adding a payment method.
+4. ~~Create the R2 bucket~~ — not needed: owner chose no-card/free-only,
+   cache moved to KV + D1 (already created via API, no payment method).
 5. Decide Workers plan: Free (10 ms CPU/request) will likely throttle
    SSR pages; **Workers Paid ($5/mo, 30 s default CPU)** is recommended for
    production. Test on Free first if desired.
 6. At cutover only: change nameservers at Hostinger (registrar) to the
    Cloudflare-assigned pair.
 
-Agent can do: push branch/PR, create R2 bucket and zone via connector
+Agent can do: push branch/PR, create KV/D1/zone via connector
 API (with approval), set secrets via API once values are approved for
 transfer, inventory current DNS, configure custom domains/routes,
 verify test deployment, run cutover checks and rollback.
@@ -220,13 +227,19 @@ ICANN Lookup). Cloudflare account has **no zones yet**.
 ## Risks / open items
 
 - **CPU limits:** SSR directory pages + Supabase reads may exceed the
-  Free plan's 10 ms CPU. R2 ISR cache helps repeat views; first-hit and
-  API routes still run the Worker. Budget for Workers Paid.
+  Free plan's 10 ms CPU. KV ISR cache helps repeat views; first-hit and
+  API routes still run the Worker. Owner chose to stay free (no card);
+  if CPU throttling shows in the test, options are more aggressive
+  caching/static generation — Workers Paid is off the table for now.
+- **KV write cap:** 1,000 writes/day on Free. Deploy-day populate
+  (~177 entries) plus revalidations must fit; worst case entries stop
+  refreshing until 00:00 UTC and pages re-render (no errors, no charges —
+  Free plan operations simply fail past the cap).
 - **Bundle size:** 2.08 MiB gzip today, inflated by dormant tools code.
   Deleting tools code is the first lever if size/CPU becomes an issue.
-- **Cache invalidation:** no tag cache configured; admin edits may take
-  up to the `unstable_cache` revalidate window (300 s for businesses) to
-  appear everywhere. Add a tag cache if instant invalidation matters.
+- **Cache invalidation:** D1 tag cache configured, so admin edits
+  invalidate by tag; KV eventual consistency can still serve a stale
+  entry for up to ~60 s after revalidation.
 - **OTP/manage tokens are stateless:** no revocation/single-use (see
   table). Accept or add a Supabase OTP table later.
 - **Admin bulk CSV / data-issues scan:** `maxDuration` is ignored on

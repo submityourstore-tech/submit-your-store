@@ -63,7 +63,7 @@ async function fetchVotesFromSupabase(): Promise<VotesStore> {
 }
 
 const getCachedVotesStore = unstable_cache(fetchVotesFromSupabase, ["business-votes-store"], {
-  revalidate: 120,
+  revalidate: 600, // KV free writes budget; freshness via "business-votes" tag
   tags: ["business-votes"],
 });
 

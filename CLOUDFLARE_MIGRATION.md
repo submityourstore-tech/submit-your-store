@@ -250,3 +250,5 @@ ICANN Lookup). Cloudflare account has **no zones yet**.
   prerender fails on data pages.
 
 Env transfer note (2026-12-25): Workers Builds build variables (8) and Worker runtime secrets (12) set on Cloudflare. Vercel production vars are "sensitive" type (write-only, values cannot be read back); Supabase/Cloudinary/ADMIN_SECRET values came from the decryptable development copies, AUTH_SECRET was freshly generated for Cloudflare, and BREVO_API_KEY / RESEND_API_KEY / AUTH_GOOGLE_ID / AUTH_GOOGLE_SECRET / LISTING_EMAIL_FROM still need values from their provider dashboards. GOOGLE_PLACES_API_KEY, BREVO_WEBHOOK_SECRET, BREVO_REPLY_TO, BREVO_SENDER_NAME, OUTREACH_SENDER_EMAIL, OUTREACH_REPLY_TO do not exist in Vercel production (code defaults cover most). AUTH_URL/site URL kept on www; Google OAuth redirect URI must add the workers.dev test host.
+
+Supabase restore note (2026-12-25): project lblzpbeohtucdnjolvgt was paused, which failed the first Workers Builds prerender ("fetch failed"). Project restored and responding again; retriggering the test build.
